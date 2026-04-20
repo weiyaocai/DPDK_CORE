@@ -38,7 +38,7 @@ public class CoredumpFile {
     private LocalDateTime uploadTime;
     
     @Column(nullable = false)
-    private String sourceType; // AUTO_SCAN/MANUAL_UPLOAD
+    private String sourceType; // AUTO_SCAN/UPLOAD
     
     @Column(nullable = false)
     private String status; // PENDING/PARSING/PARSED/FAILED

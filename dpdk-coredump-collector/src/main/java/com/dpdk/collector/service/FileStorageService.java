@@ -39,6 +39,18 @@ public class FileStorageService {
         FileUtils.copyFile(sourceFile, targetPath.toFile());
         return targetPath.toString();
     }
+
+    public String storeUploadedFile(File sourceFile, String targetDir) throws IOException {
+        String fileName = sourceFile.getName();
+        String timestamp = dateFormatter.format(LocalDateTime.now());
+        String newFileName = timestamp + "_" + fileName;
+        
+        Path targetPath = Paths.get(fileStorageConfig.getPath(), targetDir, newFileName);
+        Files.createDirectories(targetPath.getParent());
+        
+        FileUtils.copyFile(sourceFile, targetPath.toFile());
+        return targetPath.toString();
+    }
     
     private String storeFile(MultipartFile file, String subDir) throws IOException {
         String originalFileName = file.getOriginalFilename();
@@ -50,5 +62,12 @@ public class FileStorageService {
         
         file.transferTo(targetPath.toFile());
         return targetPath.toString();
+    }
+
+    public void deleteFile(String filePath) {
+        try {
+            Files.deleteIfExists(Paths.get(filePath));
+        } catch (IOException ignored) {
+        }
     }
 }

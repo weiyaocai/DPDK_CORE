@@ -26,7 +26,7 @@ spring:
 
 file:
   storage:
-    path: F:/data/dpdk-collector/files/
+    path: /home/caiyaowei/dpdk-data/
     coredump-dir: coredumps/
     log-dir: logs/
     temp-dir: temp/
@@ -34,8 +34,8 @@ file:
 scan:
   enable: true
   interval: 30000
-  coredump-paths: F:/var/core,F:/tmp
-  log-paths: F:/var/log/dpdk,F:/opt/dpdk/app/logs
+  coredump-paths: /var/lib/systemd/coredump,/tmp
+  log-paths: /var/log/dpdk,/opt/dpdk/app/logs
   file-patterns:
     coredump: "core.*"
     log: "*.log"

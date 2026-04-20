@@ -16,7 +16,10 @@
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h4 mb-0">Core 文件列表</h2>
-        <span class="text-muted small">上传接口仍为 <code>/api/collect/coredump</code></span>
+        <div>
+            <input type="file" id="coredumpFile" accept=".core,.gz,.tar.gz" style="display:none"/>
+            <button class="btn btn-primary" onclick="document.getElementById('coredumpFile').click()">上传 Core 文件</button>
+        </div>
     </div>
     <div class="card shadow-sm">
         <div class="table-responsive">
@@ -41,6 +44,7 @@
                             <button type="submit" class="btn btn-sm btn-outline-primary">一键解析</button>
                         </form>
                         <a class="btn btn-sm btn-primary" th:href="@{'/diagnosis/' + ${f.id}}">智能定位</a>
+                        <button class="btn btn-sm btn-danger" th:onclick="'deleteCoredump(' + ${f.id} + ')'">删除</button>
                     </td>
                 </tr>
                 </tbody>
@@ -55,5 +59,54 @@
         </div>
     </div>
 </div>
+<script>
+document.getElementById('coredumpFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const btn = e.target.nextElementSibling;
+    const originalText = btn.innerText;
+    btn.innerText = '上传中...';
+    btn.disabled = true;
+
+    fetch('/api/collect/coredump', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.id) {
+            alert('上传成功！');
+            location.reload();
+        } else {
+            alert('上传失败: ' + (data.error || data.message || '未知错误'));
+        }
+    })
+    .catch(err => {
+        alert('上传失败: ' + err.message);
+    })
+    .finally(() => {
+        btn.innerText = originalText;
+        btn.disabled = false;
+        e.target.value = '';
+    });
+});
+
+function deleteCoredump(id) {
+    if (!confirm('确定要删除这条记录吗？')) return;
+    fetch('/api/collect/coredump/' + id, { method: 'DELETE' })
+        .then(res => {
+            if (res.ok) {
+                location.reload();
+            } else {
+                alert('删除失败');
+            }
+        })
+        .catch(err => alert('删除失败: ' + err.message));
+}
+</script>
 </body>
 </html>
